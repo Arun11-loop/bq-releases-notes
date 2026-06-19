@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View, search, and tweet the latest official Google Cloud BigQuery release notes and features in a premium, real-time dashboard.">
+    <title>BigQuery Release Pulse</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-database"></i></div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Pulse</span></h1>
+                    <p class="tagline">Stay updated with Google Cloud BigQuery developments</p>
+                </div>
+            </div>
+            <div class="action-area">
+                <button id="btn-refresh" class="btn btn-primary" title="Refresh Release Notes">
+                    <span id="btn-refresh-icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+                    <span class="btn-text">Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <section class="stats-bar">
+            <div class="stat-card">
+                <span class="stat-num" id="total-count">0</span>
+                <span class="stat-label">Total Updates</span>
+            </div>
+            <div class="stat-card border-purple">
+                <span class="stat-num" id="features-count">0</span>
+                <span class="stat-label">Features</span>
+            </div>
+            <div class="stat-card border-blue">
+                <span class="stat-num" id="announcements-count">0</span>
+                <span class="stat-label">Announcements</span>
+            </div>
+            <div class="stat-card border-green">
+                <span class="stat-num" id="fixes-count">0</span>
+                <span class="stat-label">Fixes</span>
+            </div>
+        </section>
+
+        <!-- Control Bar -->
+        <section class="control-bar">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search keywords (e.g., JSON, performance, storage)..." aria-label="Search release notes">
+                <button id="search-clear-btn" class="clear-btn" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="filter-tabs" id="filter-tabs">
+                <button class="tab-btn active" data-category="all" id="tab-all">All Updates</button>
+                <button class="tab-btn" data-category="Feature" id="tab-features">Features</button>
+                <button class="tab-btn" data-category="Announcement" id="tab-announcements">Announcements</button>
+                <button class="tab-btn" data-category="Fix" id="tab-fixes">Fixes</button>
+                <button class="tab-btn" data-category="Deprecation" id="tab-deprecations">Deprecations</button>
+            </div>
+        </section>
+
+        <!-- Main Feed Grid -->
+        <main class="feed-grid" id="notes-container">
+            <!-- Loading State -->
+            <div class="loading-state" id="loading-state">
+                <div class="pulse-spinner"></div>
+                <p>Loading latest release notes from Google Cloud...</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state" id="error-state" style="display: none;">
+                <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3>Failed to load release notes</h3>
+                <p id="error-message">Could not fetch the RSS feed from Google Cloud.</p>
+                <button id="btn-retry" class="btn btn-secondary">Retry Fetch</button>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                <h3>No updates found</h3>
+                <p>Try refining your search keyword or selected category.</p>
+            </div>
+
+            <!-- Note Cards Container (injected by JS) -->
+            <div class="cards-wrapper" id="cards-wrapper"></div>
+        </main>
+
+        <!-- Floating Twitter Action Bar -->
+        <div class="floating-action-bar" id="floating-action-bar">
+            <div class="action-bar-content">
+                <div class="selection-info">
+                    <span class="selection-icon"><i class="fa-solid fa-circle-check"></i></span>
+                    <p class="selection-text"><span id="selected-card-title">Select an update to share</span></p>
+                </div>
+                <div class="action-buttons">
+                    <button id="btn-tweet" class="btn btn-tweet-action" title="Share on Twitter / X">
+                        <i class="fa-brands fa-x-twitter"></i>
+                        <span>Tweet Selected</span>
+                    </button>
+                    <button id="btn-deselect" class="btn btn-deselect-action" title="Deselect update">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Pulse &copy; 2026. Data sourced from the official <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" rel="noopener noreferrer">Google Cloud Feed</a>.</p>
+        </footer>
+    </div>
+
+    <!-- Script file -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
