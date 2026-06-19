@@ -33,10 +33,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnTweet = document.getElementById('btn-tweet');
     const btnDeselect = document.getElementById('btn-deselect');
 
+    // Theme & CSV Export Elements
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    const btnExportCsv = document.getElementById('btn-export-csv');
+
     // Initialize application
     init();
 
     function init() {
+        loadSavedTheme();
         fetchNotes();
         setupEventListeners();
     }
@@ -164,6 +169,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Tweet Action
         btnTweet.addEventListener('click', shareOnTwitter);
+
+        // Theme Toggle Action
+        btnThemeToggle.addEventListener('click', toggleTheme);
+
+        // Export CSV Action
+        btnExportCsv.addEventListener('click', exportToCSV);
     }
 
     // ==========================================================================
@@ -225,9 +236,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <a href="${note.link}" class="card-link" target="_blank" rel="noopener noreferrer">
                         Read Official Documentation <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     </a>
-                    <button class="card-action-trigger" title="Quick Tweet">
-                        <i class="fa-brands fa-x-twitter"></i> Tweet This
-                    </button>
+                    <div class="card-actions">
+                        <button class="card-action-trigger btn-copy-action" title="Copy to Clipboard">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                        <button class="card-action-trigger btn-tweet-action-quick" title="Quick Tweet">
+                            <i class="fa-brands fa-x-twitter"></i> Tweet
+                        </button>
+                    </div>
                 </div>
             `;
 
@@ -236,8 +252,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 // If the user clicked on a link inside the card, do not toggle selection
                 if (e.target.closest('a')) return;
                 
-                // If click was the tweet icon button in card footer, handle tweet immediately
-                if (e.target.closest('.card-action-trigger')) {
+                // Copy button click handling
+                if (e.target.closest('.btn-copy-action')) {
+                    e.stopPropagation();
+                    copyNoteToClipboard(note, e.target.closest('.btn-copy-action'));
+                    return;
+                }
+
+                // Quick Tweet click handling
+                if (e.target.closest('.btn-tweet-action-quick')) {
                     selectCard(note, card);
                     shareOnTwitter();
                     return;
@@ -318,5 +341,87 @@ document.addEventListener('DOMContentLoaded', () => {
         // Open Twitter in new window
         const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetContent)}`;
         window.open(twitterUrl, '_blank', 'width=550,height=420,toolbar=no,menubar=no,scrollbars=yes');
+    }
+
+    // ==========================================================================
+    // Theme Toggling & Loading
+    // ==========================================================================
+    function loadSavedTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+            btnThemeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+        } else {
+            document.body.classList.remove('light-theme');
+            btnThemeToggle.innerHTML = '<i class="fa-solid fa-moon"></i>';
+        }
+    }
+
+    function toggleTheme() {
+        const isCurrentlyLight = document.body.classList.contains('light-theme');
+        if (isCurrentlyLight) {
+            document.body.classList.remove('light-theme');
+            localStorage.setItem('theme', 'dark');
+            btnThemeToggle.innerHTML = '<i class="fa-solid fa-moon"></i>';
+        } else {
+            document.body.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+            btnThemeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+        }
+    }
+
+    // ==========================================================================
+    // Copy Note To Clipboard
+    // ==========================================================================
+    function copyNoteToClipboard(note, buttonElement) {
+        const text = `Google Cloud BigQuery Update - [${note.category}]\n📢 "${note.title}"\nDate: ${note.updated}\nSource: ${note.link}\n\n${note.raw_description_text.trim()}`;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            const originalHTML = buttonElement.innerHTML;
+            buttonElement.innerHTML = `<i class="fa-solid fa-check" style="color: var(--color-fix)"></i> Copied!`;
+            buttonElement.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                buttonElement.innerHTML = originalHTML;
+                buttonElement.style.pointerEvents = 'auto';
+            }, 2000);
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+        });
+    }
+
+    // ==========================================================================
+    // Export Data to CSV
+    // ==========================================================================
+    function exportToCSV() {
+        const dataToExport = filteredNotes.length > 0 ? filteredNotes : allNotes;
+        if (dataToExport.length === 0) return;
+
+        let csvRows = [];
+        // CSV Headers
+        csvRows.push(['Date', 'Category', 'Title', 'Link', 'Description'].map(h => `"${h}"`).join(','));
+
+        dataToExport.forEach(note => {
+            const date = note.updated;
+            const category = note.category;
+            const title = note.title.replace(/"/g, '""'); // escape double quotes
+            const link = note.link;
+            const description = note.raw_description_text.replace(/\s+/g, ' ').replace(/"/g, '""').trim();
+            
+            csvRows.push([date, category, `"${title}"`, `"${link}"`, `"${description}"`].join(','));
+        });
+
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `bigquery_release_notes_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     }
 });

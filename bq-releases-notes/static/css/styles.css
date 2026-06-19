@@ -45,6 +45,25 @@
     --glass-blur: blur(16px);
 }
 
+body.light-theme {
+    /* Premium Color Palette (Light Theme) */
+    --bg-app: #f1f5f9;
+    --bg-surface: rgba(255, 255, 255, 0.75);
+    --bg-surface-solid: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --bg-card-hover: rgba(255, 255, 255, 1);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-hover: rgba(15, 23, 42, 0.14);
+    
+    /* Text Hierarchy */
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    /* Tweaks for light theme */
+    --color-primary-glow: rgba(99, 102, 241, 0.1);
+}
+
 /* ==========================================================================
    Base Styles & Resets
    ========================================================================== */
@@ -121,6 +140,12 @@ a:hover {
     border-radius: var(--radius-lg);
     backdrop-filter: var(--glass-blur);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.action-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .logo-area {
@@ -553,6 +578,12 @@ a:hover {
 
 .card-action-trigger:hover {
     color: var(--color-tweet);
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
 }
 
 /* ==========================================================================
